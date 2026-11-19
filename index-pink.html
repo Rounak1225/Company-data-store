@@ -1,0 +1,1778 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bluefin Insights — Live Skills Inventory</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fdf4f8;
+      --bg-mesh-1: rgba(236, 72, 153, 0.11);
+      --bg-mesh-2: rgba(244, 63, 94, 0.08);
+      --surface: #ffffff;
+      --surface-soft: #fff7fb;
+      --surface-hover: #fce7f3;
+      --border: #fbcfe8;
+      --border-strong: #f9a8d4;
+      --text: #1f0e1c;
+      --text-secondary: #5c3352;
+      --text-muted: #8a5a7e;
+      --accent: #db2777;
+      --accent-hover: #be185d;
+      --accent-soft: #fdf2f8;
+      --accent-border: #f9a8d4;
+
+      /* Skill level tokens */
+      --lv1-bg: #f8eef4;
+      --lv1-text: #6b4963;
+      --lv1-border: #e8d2e0;
+      --lv1-dot: #b089a5;
+
+      --lv2-bg: #fce7f3;
+      --lv2-text: #be185d;
+      --lv2-border: #f9a8d4;
+      --lv2-dot: #db2777;
+
+      --lv3-bg: linear-gradient(135deg, #9d174d 0%, #e11d48 100%);
+      --lv3-text: #ffffff;
+      --lv3-border: #be185d;
+      --lv3-dot: #fbcfe8;
+
+      --active-bg: #dcfce7;
+      --active-text: #15803d;
+      --leave-bg: #fef3c7;
+      --leave-text: #b45309;
+
+      --shadow-xs: 0 1px 2px rgba(131, 24, 67, 0.05);
+      --shadow-sm: 0 4px 12px rgba(131, 24, 67, 0.07);
+      --shadow-md: 0 12px 28px rgba(131, 24, 67, 0.11);
+      --shadow-drawer: -12px 0 40px rgba(74, 14, 50, 0.18);
+      --radius: 14px;
+      --radius-sm: 9px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #130812;
+      --bg-mesh-1: rgba(244, 114, 182, 0.14);
+      --bg-mesh-2: rgba(217, 70, 239, 0.10);
+      --surface: #1e0f1c;
+      --surface-soft: #281526;
+      --surface-hover: #351c32;
+      --border: #3a1f37;
+      --border-strong: #562e51;
+      --text: #fdf2f8;
+      --text-secondary: #f5d0e6;
+      --text-muted: #c28eb2;
+      --accent: #f472b6;
+      --accent-hover: #f9a8d4;
+      --accent-soft: rgba(244, 114, 182, 0.15);
+      --accent-border: rgba(244, 114, 182, 0.38);
+
+      --lv1-bg: #2b1728;
+      --lv1-text: #e2c2d7;
+      --lv1-border: #4a2945;
+      --lv1-dot: #9e7392;
+
+      --lv2-bg: rgba(236, 72, 153, 0.20);
+      --lv2-text: #f9a8d4;
+      --lv2-border: rgba(244, 114, 182, 0.42);
+      --lv2-dot: #f472b6;
+
+      --lv3-bg: linear-gradient(135deg, #db2777 0%, #f43f5e 100%);
+      --lv3-text: #ffffff;
+      --lv3-border: #f472b6;
+      --lv3-dot: #ffffff;
+
+      --active-bg: rgba(34, 197, 94, 0.16);
+      --active-text: #4ade80;
+      --leave-bg: rgba(245, 158, 11, 0.16);
+      --leave-text: #fbbf24;
+
+      --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.4);
+      --shadow-md: 0 14px 32px rgba(0, 0, 0, 0.55);
+      --shadow-drawer: -12px 0 44px rgba(0, 0, 0, 0.7);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-mesh-1), transparent 38%),
+        radial-gradient(circle at 88% 14%, var(--bg-mesh-2), transparent 42%);
+      color: var(--text);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    .container {
+      max-width: 1260px;
+      margin: 0 auto;
+      padding: 24px 20px 72px;
+    }
+
+    /* Jazzy Hero Banner */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(125deg, #2b071d 0%, #701a4a 52%, #db2777 100%);
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 26px 28px;
+      margin-bottom: 22px;
+      box-shadow: 0 16px 36px rgba(131, 24, 67, 0.22);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      top: -60px;
+      right: -40px;
+      width: 260px;
+      height: 260px;
+      background: radial-gradient(circle, rgba(249, 168, 212, 0.34) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-left {
+      position: relative;
+      z-index: 1;
+      max-width: 680px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #fbcfe8;
+      margin-bottom: 10px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f472b6;
+      box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.75);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0.75); }
+      70% { box-shadow: 0 0 0 7px rgba(244, 114, 182, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 114, 182, 0); }
+    }
+
+    .hero h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+
+    .hero p {
+      margin: 6px 0 0;
+      font-size: 0.94rem;
+      color: #fce7f3;
+    }
+
+    .hero-right {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+    }
+
+    .theme-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.18s, transform 0.15s;
+    }
+
+    .theme-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+      transform: translateY(-1px);
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .stat-chip {
+      background: rgba(34, 8, 25, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 12px;
+      padding: 8px 14px;
+      text-align: left;
+      min-width: 96px;
+    }
+
+    .stat-num {
+      display: block;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+
+    .stat-lbl {
+      font-size: 0.72rem;
+      color: #f9a8d4;
+      font-weight: 600;
+    }
+
+    /* Clean Mode Switcher + Halcyon Bid Banner */
+    .bid-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .bid-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .bid-heading-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bid-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #db2777, #f43f5e);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.30);
+    }
+
+    .bid-heading-wrap h2 {
+      margin: 0;
+      font-size: 1.06rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .bid-heading-wrap p {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+    }
+
+    .bid-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: var(--radius-sm);
+      padding: 8px 14px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn:hover {
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(219, 39, 119, 0.24);
+    }
+
+    .btn-accent:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-accent.active {
+      background: #4a0e32;
+      border-color: #4a0e32;
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .btn-accent {
+      color: #160714;
+    }
+
+    [data-theme="dark"] .btn-accent.active {
+      background: #fdf2f8;
+      border-color: #fdf2f8;
+      color: #160714;
+    }
+
+    /* Compact Halcyon Slots Grid */
+    .bid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 12px;
+      margin-top: 16px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .bid-grid.hidden {
+      display: none;
+    }
+
+    .bid-slot {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+
+    .bid-slot:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .bid-slot-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bid-req {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .bid-tag {
+      font-size: 0.73rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .bid-lead-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .lead-btn {
+      appearance: none;
+      border: none;
+      background: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--accent);
+      cursor: pointer;
+    }
+
+    .lead-btn:hover {
+      text-decoration: underline;
+    }
+
+    .backup-text {
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .backup-btn {
+      appearance: none;
+      border: none;
+      background: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .bid-why {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Simple & Intuitive Filter Toolbar */
+    .toolbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .team-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    .team-pill-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .team-pill-btn:hover {
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .team-pill-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .team-pill-btn.active {
+      color: #160714;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .search-box {
+      position: relative;
+      flex: 1 1 240px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 9px 34px 9px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-family: inherit;
+    }
+
+    .search-box input:focus {
+      outline: none;
+      border-color: var(--accent);
+      background: var(--surface);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 9px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      font-size: 1rem;
+      cursor: pointer;
+      display: none;
+      padding: 2px 5px;
+    }
+
+    .clear-search.visible {
+      display: block;
+    }
+
+    select {
+      padding: 9px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 0.86rem;
+      font-weight: 600;
+      font-family: inherit;
+      min-width: 195px;
+      cursor: pointer;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    /* Segmented Level Selector */
+    .segmented {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 2px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-xs);
+    }
+
+    .avail-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      user-select: none;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+    }
+
+    .avail-toggle input {
+      accent-color: var(--accent);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    /* Results & Legend Bar */
+    .sub-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      font-size: 0.79rem;
+      font-weight: 600;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .level-dots {
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .level-dots i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.28;
+      font-style: normal;
+    }
+
+    .level-dots i.on {
+      opacity: 1;
+    }
+
+    /* Airy, Readable Staff Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 16px;
+    }
+
+    .person-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-xs);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .person-card:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--border-strong);
+    }
+
+    .person-card.highlighted {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-border), var(--shadow-md);
+    }
+
+    .person-card.on-leave {
+      opacity: 0.82;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.92rem;
+      color: #ffffff;
+      flex-shrink: 0;
+      letter-spacing: 0.02em;
+    }
+
+    .card-identity {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .person-name {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .bid-star {
+      font-size: 0.7rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+
+    .person-role {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .status-active {
+      background: var(--active-bg);
+      color: var(--active-text);
+    }
+
+    .status-leave {
+      background: var(--leave-bg);
+      color: var(--leave-text);
+    }
+
+    .card-sub {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .team-badge {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text-secondary);
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .skills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .skill-chip {
+      appearance: none;
+      font-family: inherit;
+      font-size: 0.81rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .skill-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(190, 24, 93, 0.12);
+    }
+
+    .skill-chip.lv-1 {
+      background: var(--lv1-bg);
+      color: var(--lv1-text);
+      border-color: var(--lv1-border);
+    }
+
+    .skill-chip.lv-2 {
+      background: var(--lv2-bg);
+      color: var(--lv2-text);
+      border-color: var(--lv2-border);
+    }
+
+    .skill-chip.lv-3 {
+      background: var(--lv3-bg);
+      color: var(--lv3-text);
+      border-color: var(--lv3-border);
+    }
+
+    .skill-chip.matched {
+      outline: 2px solid #f59e0b;
+      outline-offset: 1px;
+    }
+
+    .no-skills {
+      margin: 0;
+      font-size: 0.81rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    /* Slide-over Evidence Drawer (Keeps cards clean & uniform!) */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(28, 8, 24, 0.48);
+      backdrop-filter: blur(3px);
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: min(480px, 94vw);
+      height: 100vh;
+      background: var(--surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-drawer);
+      z-index: 100;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-top {
+      padding: 20px 22px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      background: var(--surface-soft);
+    }
+
+    .drawer-person {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .drawer-person h3 {
+      margin: 0;
+      font-size: 1.12rem;
+      font-weight: 800;
+    }
+
+    .drawer-person p {
+      margin: 2px 0 0;
+      font-size: 0.83rem;
+      color: var(--text-secondary);
+    }
+
+    .drawer-close {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text);
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .drawer-close:hover {
+      background: var(--surface-hover);
+    }
+
+    .drawer-skill-tabs {
+      padding: 12px 22px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--surface);
+    }
+
+    .drawer-tab {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-soft);
+      color: var(--text-secondary);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    .drawer-tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .drawer-tab.active {
+      color: #160714;
+    }
+
+    .drawer-body {
+      padding: 20px 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .skill-banner {
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .skill-banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .skill-banner-title {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text);
+    }
+
+    .skill-banner-lvl {
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    [data-theme="dark"] .skill-banner-lvl {
+      color: #160714;
+    }
+
+    .skill-banner-note {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .proof-heading {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0 0 8px;
+    }
+
+    .proof-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .chat-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 9px;
+      padding: 11px 13px;
+    }
+
+    .chat-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+
+    .id-tag {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    .chat-msg {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .note-card {
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      border-left: 3px solid #f59e0b;
+      border-radius: 9px;
+      padding: 10px 13px;
+      font-size: 0.84rem;
+    }
+
+    .note-file {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #d97706;
+      margin-bottom: 2px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      background: var(--surface);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+      padding: 44px 20px;
+      text-align: center;
+      color: var(--text-secondary);
+    }
+
+    .error-banner {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 18px 20px;
+      border-radius: var(--radius);
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+    }
+
+    @media (max-width: 640px) {
+      .hero { padding: 20px; }
+      .hero h1 { font-size: 1.4rem; }
+      .hero-right { align-items: flex-start; width: 100%; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Jazzy Hero Header -->
+    <header class="hero">
+      <div class="hero-left">
+        <div class="live-badge"><span class="pulse-dot"></span> Evidence-Verified Skills Radar</div>
+        <h1>Bluefin Insights — Live Skills Inventory</h1>
+        <p>Built directly from July–September 2026 project retrospectives and team chat logs — replacing the outdated HR sheet.</p>
+      </div>
+      <div class="hero-right">
+        <button type="button" class="theme-btn" id="themeToggleBtn" aria-label="Toggle color theme">🌙 Midnight Mode</button>
+        <div class="hero-stats" id="heroStats"></div>
+      </div>
+    </header>
+
+    <div id="errorContainer"></div>
+
+    <!-- Halcyon Bank Bid Team Spotlight -->
+    <section class="bid-card" aria-labelledby="bidHeading">
+      <div class="bid-top">
+        <div class="bid-heading-wrap">
+          <div class="bid-icon" aria-hidden="true">🏦</div>
+          <div>
+            <h2 id="bidHeading">Halcyon Bank Bid Team — Recommended Line-up</h2>
+            <p>Tamil Nadu &amp; Maharashtra CX study · Click any name to inspect their verified proof</p>
+          </div>
+        </div>
+        <div class="bid-controls">
+          <button type="button" class="btn btn-accent" id="filterBidBtn">Filter: Bid Team Only</button>
+          <button type="button" class="btn" id="toggleBidBtn">Hide Line-up</button>
+        </div>
+      </div>
+      <div class="bid-grid" id="bidGrid"></div>
+    </section>
+
+    <!-- Simplified Filter Toolbar -->
+    <section class="toolbar" aria-label="Filter staff">
+      <div class="team-pills" id="teamPills" role="group" aria-label="Filter by team"></div>
+
+      <div class="controls-row">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search name, role, or skill..." autocomplete="off" />
+          <button type="button" class="clear-search" id="clearSearchBtn" aria-label="Clear search">×</button>
+        </div>
+
+        <select id="skillFilter" aria-label="Filter by skill">
+          <option value="">All Tracked Skills (20)</option>
+        </select>
+
+        <div class="segmented" role="group" aria-label="Minimum proficiency level">
+          <button type="button" class="seg-btn active" data-min-lvl="1">All Levels</button>
+          <button type="button" class="seg-btn" data-min-lvl="2">Lv 2+ Working</button>
+          <button type="button" class="seg-btn" data-min-lvl="3">Lv 3 Expert</button>
+        </div>
+
+        <label class="avail-toggle">
+          <input type="checkbox" id="availableOnlyCheck" />
+          <span>Available only</span>
+        </label>
+
+        <button type="button" class="btn" id="resetFiltersBtn">Reset</button>
+      </div>
+    </section>
+
+    <!-- Results Count & Clean Legend -->
+    <div class="sub-bar">
+      <div id="resultsCount">Showing 0 staff</div>
+      <div class="legend">
+        <span class="legend-item" style="color:var(--text-muted)">
+          <span class="level-dots"><i class="on"></i><i></i><i></i></span> 1 Basic
+        </span>
+        <span class="legend-item" style="color:var(--accent)">
+          <span class="level-dots"><i class="on"></i><i class="on"></i><i></i></span> 2 Working
+        </span>
+        <span class="legend-item" style="color:#e11d48">
+          <span class="level-dots"><i class="on"></i><i class="on"></i><i class="on"></i></span> 3 Expert
+        </span>
+      </div>
+    </div>
+
+    <!-- Clean Staff Cards -->
+    <main class="cards-grid" id="cardsGrid"></main>
+  </div>
+
+  <!-- Slide-Over Proof Drawer -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+  <aside class="drawer" id="evidenceDrawer" aria-hidden="true" aria-label="Skill evidence details">
+    <div class="drawer-top">
+      <div class="drawer-person" id="drawerPersonHeader"></div>
+      <button type="button" class="drawer-close" id="closeDrawerBtn" aria-label="Close panel">×</button>
+    </div>
+    <div class="drawer-skill-tabs" id="drawerSkillTabs"></div>
+    <div class="drawer-body" id="drawerBody"></div>
+  </aside>
+
+  <script src="data.js"></script>
+  <script>
+    (function () {
+      const errorContainer = document.getElementById("errorContainer");
+      if (typeof BLUEFIN_DATA === "undefined") {
+        errorContainer.innerHTML =
+          '<div class="error-banner"><strong>Could not load data.js.</strong> Make sure <code>data.js</code> is saved in the exact same folder as <code>index.html</code>, then refresh this page.</div>';
+        return;
+      }
+
+      const TEAM_GRADIENTS = {
+        "Leadership": "linear-gradient(135deg, #831843, #db2777)",
+        "Analytics": "linear-gradient(135deg, #be185d, #f472b6)",
+        "Research": "linear-gradient(135deg, #86198f, #d946ef)",
+        "Client Delivery": "linear-gradient(135deg, #be123c, #fb7185)",
+        "Operations": "linear-gradient(135deg, #9d174d, #f43f5e)",
+        "People": "linear-gradient(135deg, #a21caf, #ec4899)"
+      };
+
+      const NOTE_TITLES = {
+        "2026-06_medora_patient_survey_retro.md": "Medora Diagnostics patient-experience study retrospective (June 2026)",
+        "2026-07_pragati_churn_study_retro.md": "Pragati Finance churn study retrospective (July 2026)",
+        "2026-07_rangoli_dashboard_handover.md": "Rangoli Threads brand & sales dashboard handover (July 2026)",
+        "2026-08_sunleaf_rural_fieldwork_note.md": "Sunleaf Foods rural fieldwork note — Maharashtra & West Bengal (August 2026)",
+        "2026-09_shikhar_enquiry_funnel_note.md": "Shikhar Classes enquiry funnel project note (September 2026)",
+        "2026-09_third_cup_survey_retro.md": "Third Cup Cafés customer survey retrospective (September 2026)"
+      };
+
+      const chatById = {};
+      (BLUEFIN_DATA.chatMessages || []).forEach(function (m) {
+        chatById[m.id] = m;
+      });
+
+      const bidPrimaryNames = new Set(
+        (BLUEFIN_DATA.halcyonBidRequirements || []).map(function (r) {
+          return r.recommendedPrimary;
+        })
+      );
+
+      const state = {
+        selectedSkill: "",
+        minLevel: 1,
+        selectedTeam: "",
+        searchQuery: "",
+        availableOnly: false,
+        bidTeamOnly: false,
+        drawerPerson: null,
+        drawerSkill: null
+      };
+
+      // Elements
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const heroStats = document.getElementById("heroStats");
+      const bidGrid = document.getElementById("bidGrid");
+      const filterBidBtn = document.getElementById("filterBidBtn");
+      const toggleBidBtn = document.getElementById("toggleBidBtn");
+      const teamPills = document.getElementById("teamPills");
+      const searchInput = document.getElementById("searchInput");
+      const clearSearchBtn = document.getElementById("clearSearchBtn");
+      const skillFilter = document.getElementById("skillFilter");
+      const segButtons = document.querySelectorAll(".seg-btn");
+      const availableOnlyCheck = document.getElementById("availableOnlyCheck");
+      const resetFiltersBtn = document.getElementById("resetFiltersBtn");
+      const resultsCount = document.getElementById("resultsCount");
+      const cardsGrid = document.getElementById("cardsGrid");
+
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      const evidenceDrawer = document.getElementById("evidenceDrawer");
+      const drawerPersonHeader = document.getElementById("drawerPersonHeader");
+      const drawerSkillTabs = document.getElementById("drawerSkillTabs");
+      const drawerBody = document.getElementById("drawerBody");
+      const closeDrawerBtn = document.getElementById("closeDrawerBtn");
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function initials(name) {
+        return name
+          .split(" ")
+          .filter(Boolean)
+          .slice(0, 2)
+          .map(function (part) { return part[0].toUpperCase(); })
+          .join("");
+      }
+
+      function slugify(name) {
+        return "card-" + name.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      }
+
+      function dotsHtml(level) {
+        return (
+          '<span class="level-dots" aria-hidden="true">' +
+          '<i class="' + (level >= 1 ? "on" : "") + '"></i>' +
+          '<i class="' + (level >= 2 ? "on" : "") + '"></i>' +
+          '<i class="' + (level >= 3 ? "on" : "") + '"></i>' +
+          "</span>"
+        );
+      }
+
+      // Theme Toggle
+      themeToggleBtn.addEventListener("click", function () {
+        const root = document.documentElement;
+        const isDark = root.getAttribute("data-theme") === "dark";
+        root.setAttribute("data-theme", isDark ? "light" : "dark");
+        themeToggleBtn.textContent = isDark ? "🌙 Midnight Mode" : "☀️ Daylight Mode";
+      });
+
+      // Hero Stats
+      const activeCount = BLUEFIN_DATA.people.filter(function (p) { return p.status === "Active"; }).length;
+      heroStats.innerHTML =
+        '<div class="stat-chip"><span class="stat-num">' + activeCount + "/" + BLUEFIN_DATA.people.length + '</span><span class="stat-lbl">Active Staff</span></div>' +
+        '<div class="stat-chip"><span class="stat-num">' + BLUEFIN_DATA.chatMessages.length + '</span><span class="stat-lbl">Chat Messages</span></div>' +
+        '<div class="stat-chip"><span class="stat-num">6</span><span class="stat-lbl">Project Notes</span></div>';
+
+      // Init Team Pills & Skill Dropdown
+      function initFilters() {
+        const teams = ["All Teams"].concat(
+          Array.from(new Set(BLUEFIN_DATA.people.map(function (p) { return p.team; })))
+        );
+
+        teamPills.innerHTML = teams
+          .map(function (t) {
+            const val = t === "All Teams" ? "" : t;
+            const count = val
+              ? BLUEFIN_DATA.people.filter(function (p) { return p.team === val; }).length
+              : BLUEFIN_DATA.people.length;
+            return (
+              '<button type="button" class="team-pill-btn' +
+              (state.selectedTeam === val ? " active" : "") +
+              '" data-team="' +
+              escapeHtml(val) +
+              '">' +
+              escapeHtml(t) +
+              " (" +
+              count +
+              ")</button>"
+            );
+          })
+          .join("");
+
+        const groups = {};
+        Object.keys(BLUEFIN_DATA.skillTaxonomy).forEach(function (skillName) {
+          const g = BLUEFIN_DATA.skillTaxonomy[skillName];
+          if (!groups[g]) groups[g] = [];
+          const count = BLUEFIN_DATA.people.filter(function (p) {
+            return p.skills.some(function (s) { return s.skill === skillName; });
+          }).length;
+          groups[g].push({ skillName: skillName, count: count });
+        });
+
+        Object.keys(groups).forEach(function (groupName) {
+          const optgroup = document.createElement("optgroup");
+          optgroup.label = groupName;
+          groups[groupName].forEach(function (item) {
+            const opt = document.createElement("option");
+            opt.value = item.skillName;
+            opt.textContent = item.skillName + " (" + item.count + ")";
+            optgroup.appendChild(opt);
+          });
+          skillFilter.appendChild(optgroup);
+        });
+      }
+
+      // Render Halcyon Bid Panel
+      function renderBidPanel() {
+        bidGrid.innerHTML = (BLUEFIN_DATA.halcyonBidRequirements || [])
+          .map(function (req) {
+            const backupsHtml =
+              req.backups && req.backups.length > 0
+                ? '<span class="backup-text">· Backup: ' +
+                  req.backups
+                    .map(function (b) {
+                      return (
+                        '<button type="button" class="backup-btn" data-jump-person="' +
+                        escapeHtml(b) +
+                        '" data-open-skill="' +
+                        escapeHtml(req.skill) +
+                        '">' +
+                        escapeHtml(b) +
+                        "</button>"
+                      );
+                    })
+                    .join(", ") +
+                  "</span>"
+                : '<span class="backup-text">· Single-point coverage</span>';
+
+            return (
+              '<div class="bid-slot">' +
+              "<div>" +
+              '<div class="bid-slot-head">' +
+              '<span class="bid-req">' + escapeHtml(req.requirement) + "</span>" +
+              '<span class="bid-tag">' + escapeHtml(req.skill) + "</span>" +
+              "</div>" +
+              '<div class="bid-lead-row">' +
+              '<button type="button" class="lead-btn" data-jump-person="' +
+              escapeHtml(req.recommendedPrimary) +
+              '" data-open-skill="' +
+              escapeHtml(req.skill) +
+              '">' +
+              escapeHtml(req.recommendedPrimary) +
+              "</button>" +
+              backupsHtml +
+              "</div>" +
+              "</div>" +
+              '<p class="bid-why">' + escapeHtml(req.rationale) + "</p>" +
+              "</div>"
+            );
+          })
+          .join("");
+      }
+
+      // Slide-over Evidence Drawer
+      function openEvidenceDrawer(personName, skillName) {
+        const person = BLUEFIN_DATA.people.find(function (p) { return p.name === personName; });
+        if (!person || person.skills.length === 0) return;
+
+        const chosenSkill =
+          person.skills.find(function (s) { return s.skill === skillName; }) || person.skills[0];
+
+        state.drawerPerson = person.name;
+        state.drawerSkill = chosenSkill.skill;
+
+        const bg = TEAM_GRADIENTS[person.team] || TEAM_GRADIENTS.Analytics;
+        drawerPersonHeader.innerHTML =
+          '<div class="avatar" style="background:' + bg + '">' + escapeHtml(initials(person.name)) + "</div>" +
+          "<div>" +
+          "<h3>" + escapeHtml(person.name) + "</h3>" +
+          "<p>" + escapeHtml(person.role) + " · " + escapeHtml(person.team) + "</p>" +
+          "</div>";
+
+        drawerSkillTabs.innerHTML = person.skills
+          .map(function (s) {
+            return (
+              '<button type="button" class="drawer-tab' +
+              (s.skill === chosenSkill.skill ? " active" : "") +
+              '" data-drawer-skill="' +
+              escapeHtml(s.skill) +
+              '">' +
+              escapeHtml(s.skill) +
+              " · Lv " +
+              s.level +
+              "</button>"
+            );
+          })
+          .join("");
+
+        const levelLabel = BLUEFIN_DATA.levelLabels[chosenSkill.level] || "";
+        const proofHtml = (chosenSkill.evidence || [])
+          .map(function (ref) {
+            if (chatById[ref]) {
+              const m = chatById[ref];
+              return (
+                '<div class="chat-card">' +
+                '<div class="chat-meta">' +
+                '<span class="id-tag">' + escapeHtml(m.id) + "</span>" +
+                "<span>" + escapeHtml(m.timestamp) + "</span>" +
+                "<span>#" + escapeHtml(m.channel) + "</span>" +
+                "<span><strong>" + escapeHtml(m.author) + "</strong></span>" +
+                "</div>" +
+                '<p class="chat-msg">“' + escapeHtml(m.message) + "”</p>" +
+                "</div>"
+              );
+            }
+            const noteTitle = NOTE_TITLES[ref] || "Project retrospective / handover note";
+            return (
+              '<div class="note-card">' +
+              '<span class="note-file">' + escapeHtml(ref) + "</span>" +
+              "<span>" + escapeHtml(noteTitle) + "</span>" +
+              "</div>"
+            );
+          })
+          .join("");
+
+        drawerBody.innerHTML =
+          '<div class="skill-banner">' +
+          '<div class="skill-banner-top">' +
+          '<span class="skill-banner-title">' + escapeHtml(chosenSkill.skill) + "</span>" +
+          '<span class="skill-banner-lvl">Level ' + chosenSkill.level + " · " + escapeHtml(levelLabel) + "</span>" +
+          "</div>" +
+          '<p class="skill-banner-note">' + escapeHtml(chosenSkill.notes) + "</p>" +
+          "</div>" +
+          '<div><h4 class="proof-heading">Verified Source Evidence (' + chosenSkill.evidence.length + ')</h4><div class="proof-list">' +
+          proofHtml +
+          "</div></div>";
+
+        drawerBackdrop.classList.add("open");
+        evidenceDrawer.classList.add("open");
+        evidenceDrawer.setAttribute("aria-hidden", "false");
+      }
+
+      function closeEvidenceDrawer() {
+        state.drawerPerson = null;
+        state.drawerSkill = null;
+        drawerBackdrop.classList.remove("open");
+        evidenceDrawer.classList.remove("open");
+        evidenceDrawer.setAttribute("aria-hidden", "true");
+      }
+
+      function jumpToPerson(personName, skillToOpen) {
+        const target = BLUEFIN_DATA.people.find(function (p) { return p.name === personName; });
+        if (!target) return;
+
+        if (state.selectedTeam && target.team !== state.selectedTeam) {
+          state.selectedTeam = "";
+          updateTeamPillsUI();
+        }
+        if (state.selectedSkill && !target.skills.some(function (s) { return s.skill === state.selectedSkill && s.level >= state.minLevel; })) {
+          state.selectedSkill = "";
+          skillFilter.value = "";
+        }
+        if (state.availableOnly && target.status !== "Active") {
+          state.availableOnly = false;
+          availableOnlyCheck.checked = false;
+        }
+        if (state.bidTeamOnly && !bidPrimaryNames.has(personName)) {
+          state.bidTeamOnly = false;
+          filterBidBtn.classList.remove("active");
+          filterBidBtn.textContent = "Filter: Bid Team Only";
+        }
+        if (state.searchQuery) {
+          state.searchQuery = "";
+          searchInput.value = "";
+          clearSearchBtn.classList.remove("visible");
+        }
+
+        renderCards();
+
+        const cardEl = document.getElementById(slugify(personName));
+        if (cardEl) {
+          cardEl.scrollIntoView({ behavior: "smooth", block: "center" });
+          cardEl.classList.add("highlighted");
+          setTimeout(function () { cardEl.classList.remove("highlighted"); }, 2200);
+        }
+
+        if (skillToOpen) {
+          openEvidenceDrawer(personName, skillToOpen);
+        }
+      }
+
+      function updateTeamPillsUI() {
+        teamPills.querySelectorAll(".team-pill-btn").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-team") === state.selectedTeam);
+        });
+      }
+
+      function renderCards() {
+        const q = state.searchQuery.trim().toLowerCase();
+
+        const filtered = BLUEFIN_DATA.people.filter(function (person) {
+          if (state.bidTeamOnly && !bidPrimaryNames.has(person.name)) return false;
+          if (state.availableOnly && person.status !== "Active") return false;
+          if (state.selectedTeam && person.team !== state.selectedTeam) return false;
+
+          if (q) {
+            const skillText = person.skills.map(function (s) { return s.skill; }).join(" ");
+            const hay = (person.name + " " + person.role + " " + person.team + " " + skillText).toLowerCase();
+            if (hay.indexOf(q) === -1) return false;
+          }
+
+          if (state.selectedSkill) {
+            return person.skills.some(function (s) {
+              return s.skill === state.selectedSkill && s.level >= state.minLevel;
+            });
+          }
+          if (state.minLevel > 1) {
+            return person.skills.some(function (s) {
+              return s.level >= state.minLevel;
+            });
+          }
+          return true;
+        });
+
+        resultsCount.innerHTML =
+          "Showing <strong>" + filtered.length + "</strong> of <strong>" + BLUEFIN_DATA.people.length + "</strong> team members" +
+          (state.selectedSkill ? " · Skill: <strong>" + escapeHtml(state.selectedSkill) + "</strong> (Lv " + state.minLevel + "+)" : "");
+
+        if (filtered.length === 0) {
+          cardsGrid.innerHTML =
+            '<div class="empty-state"><strong>No matching team members found.</strong><br/>Try switching to "All Levels" or clearing your search.</div>';
+          return;
+        }
+
+        cardsGrid.innerHTML = filtered
+          .map(function (person) {
+            const isLeave = person.status !== "Active";
+            const isBidLead = bidPrimaryNames.has(person.name);
+            const avatarBg = TEAM_GRADIENTS[person.team] || TEAM_GRADIENTS.Analytics;
+
+            const skillsHtml =
+              person.skills.length === 0
+                ? '<p class="no-skills">No project-evidenced skills logged in July–Sept 2026.</p>'
+                : '<div class="skills-wrap">' +
+                  person.skills
+                    .map(function (s) {
+                      const isMatched = state.selectedSkill && s.skill === state.selectedSkill;
+                      return (
+                        '<button type="button" class="skill-chip lv-' +
+                        s.level +
+                        (isMatched ? " matched" : "") +
+                        '" data-person="' +
+                        escapeHtml(person.name) +
+                        '" data-skill="' +
+                        escapeHtml(s.skill) +
+                        '" title="Click to inspect verified proof">' +
+                        "<span>" + escapeHtml(s.skill) + "</span>" +
+                        dotsHtml(s.level) +
+                        "</button>"
+                      );
+                    })
+                    .join("") +
+                  "</div>";
+
+            return (
+              '<article class="person-card' +
+              (isLeave ? " on-leave" : "") +
+              '" id="' +
+              slugify(person.name) +
+              '">' +
+              "<div>" +
+              '<div class="card-header">' +
+              '<div class="avatar" style="background:' + avatarBg + '">' + escapeHtml(initials(person.name)) + "</div>" +
+              '<div class="card-identity">' +
+              '<div class="name-row">' +
+              '<h3 class="person-name">' + escapeHtml(person.name) + "</h3>" +
+              (isBidLead ? '<span class="bid-star">★ Bid Lead</span>' : "") +
+              "</div>" +
+              '<p class="person-role">' + escapeHtml(person.role) + "</p>" +
+              "</div>" +
+              '<span class="status-pill ' + (isLeave ? "status-leave" : "status-active") + '">' +
+              escapeHtml(person.status) +
+              "</span>" +
+              "</div>" +
+              '<div class="card-sub" style="margin-top:10px;">' +
+              '<span class="team-badge">' + escapeHtml(person.team) + "</span>" +
+              "<span>" + (person.manager ? "Reports to " + escapeHtml(person.manager) : "Founder") + "</span>" +
+              "</div>" +
+              "</div>" +
+              skillsHtml +
+              "</article>"
+            );
+          })
+          .join("");
+      }
+
+      // Listeners
+      teamPills.addEventListener("click", function (e) {
+        const btn = e.target.closest(".team-pill-btn");
+        if (!btn) return;
+        state.selectedTeam = btn.getAttribute("data-team");
+        updateTeamPillsUI();
+        renderCards();
+      });
+
+      searchInput.addEventListener("input", function () {
+        state.searchQuery = searchInput.value;
+        clearSearchBtn.classList.toggle("visible", state.searchQuery.length > 0);
+        renderCards();
+      });
+
+      clearSearchBtn.addEventListener("click", function () {
+        state.searchQuery = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.remove("visible");
+        renderCards();
+      });
+
+      skillFilter.addEventListener("change", function () {
+        state.selectedSkill = skillFilter.value;
+        renderCards();
+      });
+
+      segButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          segButtons.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          state.minLevel = parseInt(btn.getAttribute("data-min-lvl"), 10) || 1;
+          renderCards();
+        });
+      });
+
+      availableOnlyCheck.addEventListener("change", function () {
+        state.availableOnly = availableOnlyCheck.checked;
+        renderCards();
+      });
+
+      filterBidBtn.addEventListener("click", function () {
+        state.bidTeamOnly = !state.bidTeamOnly;
+        filterBidBtn.classList.toggle("active", state.bidTeamOnly);
+        filterBidBtn.textContent = state.bidTeamOnly ? "Showing Bid Team (Show All)" : "Filter: Bid Team Only";
+        renderCards();
+      });
+
+      toggleBidBtn.addEventListener("click", function () {
+        const hidden = bidGrid.classList.toggle("hidden");
+        toggleBidBtn.textContent = hidden ? "Show Line-up" : "Hide Line-up";
+      });
+
+      resetFiltersBtn.addEventListener("click", function () {
+        state.selectedSkill = "";
+        state.minLevel = 1;
+        state.selectedTeam = "";
+        state.searchQuery = "";
+        state.availableOnly = false;
+        state.bidTeamOnly = false;
+
+        skillFilter.value = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.remove("visible");
+        availableOnlyCheck.checked = false;
+        filterBidBtn.classList.remove("active");
+        filterBidBtn.textContent = "Filter: Bid Team Only";
+        segButtons.forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-min-lvl") === "1");
+        });
+        updateTeamPillsUI();
+        renderCards();
+      });
+
+      bidGrid.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-jump-person]");
+        if (!btn) return;
+        jumpToPerson(btn.getAttribute("data-jump-person"), btn.getAttribute("data-open-skill"));
+      });
+
+      cardsGrid.addEventListener("click", function (e) {
+        const chip = e.target.closest(".skill-chip");
+        if (!chip) return;
+        openEvidenceDrawer(chip.getAttribute("data-person"), chip.getAttribute("data-skill"));
+      });
+
+      drawerSkillTabs.addEventListener("click", function (e) {
+        const tab = e.target.closest(".drawer-tab");
+        if (!tab || !state.drawerPerson) return;
+        openEvidenceDrawer(state.drawerPerson, tab.getAttribute("data-drawer-skill"));
+      });
+
+      closeDrawerBtn.addEventListener("click", closeEvidenceDrawer);
+      drawerBackdrop.addEventListener("click", closeEvidenceDrawer);
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && state.drawerPerson) closeEvidenceDrawer();
+      });
+
+      // Boot
+      initFilters();
+      renderBidPanel();
+      renderCards();
+    })();
+  </script>
+</body>
+</html>
