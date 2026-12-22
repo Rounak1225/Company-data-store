@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>My story in tiles</title>
+<meta name="claude:search" content="A personal story website where thousands of small square tiles fly in to form a name, then burst and rebuild as a kite, book, graduation cap, laptop, rocket, key numbers and a live clock. Scroll it, or press Play the show. Bold flat-colour jazz poster style, with an editor for all the content. A scrollytelling portfolio or about-me page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff1d6">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Outfit:wght@500;700&display=swap">
+<style>
+:root{
+  color-scheme:light;
+  --ink:#17110f;--cream:#fff1d6;
+  --bg:#fff1d6;--fg:#17110f;
+  --display:"Bowlby One","Arial Black",Impact,system-ui,sans-serif;
+  --body:"Outfit","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --gut:clamp(20px,5vw,84px);
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--fg);font:500 18px/1.45 var(--body);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+#stage{position:fixed;inset:0 auto auto 0;width:100%;height:100vh;height:100lvh;display:block}
+
+/* One panel of words per scene, stacked on top of the canvas. The page only scrolls an empty track. */
+.panel{position:fixed;inset:0 0 auto;height:100vh;height:100svh;padding:64px var(--gut) 104px;display:flex;flex-direction:column;justify-content:flex-end;pointer-events:none;opacity:0;transition:opacity .12s}
+.panel.on{opacity:1;transition-duration:.01s}
+.panel.on a{pointer-events:auto}
+.words{width:100%;max-width:760px}
+.panel h2{font:400 clamp(38px,min(11.5vw,12vh),118px)/.98 var(--display);letter-spacing:-.015em;text-wrap:balance}
+.panel h2+p,.panel h2+.list{margin-top:clamp(12px,2.4vh,26px)}
+.panel p{font-size:clamp(18px,1.6vw,24px);line-height:1.38;max-width:32em;overflow-wrap:break-word;text-wrap:pretty}
+.year{font-weight:700;font-size:clamp(22px,2.3vw,34px)!important;margin-bottom:.35em!important}
+.mid{align-items:center;text-align:center}
+.mid .words{max-width:1100px}
+.mid p{margin-inline:auto}
+.name .words p{font-weight:700;font-size:clamp(21px,2.6vw,38px);line-height:1.2}
+.name .note{font-weight:500!important;font-size:16px!important;margin-top:10px}
+.contact{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 28px;margin-top:18px;font-weight:700;font-size:clamp(18px,1.8vw,26px)}
+.contact a{color:inherit;padding:8px 0;text-underline-offset:.22em;text-decoration-thickness:3px;overflow-wrap:anywhere}
+
+.w{display:inline-block;white-space:nowrap}
+.l{display:inline-block;transform:rotate(var(--r)) translateY(var(--y))}
+.on .l{animation:pop .62s cubic-bezier(.2,1.75,.4,1) calc(.22s + var(--i)*34ms) backwards}
+@keyframes pop{from{opacity:0;transform:translateY(.7em) rotate(-38deg) scale(.1)}35%{opacity:1}}
+.on .rise{animation:rise .5s cubic-bezier(.2,.8,.2,1) .5s backwards}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}}
+
+.panel .time{margin-top:14px;font-weight:700;font-variant-numeric:tabular-nums}
+.list li{display:grid;grid-template-columns:minmax(0,9.2em) minmax(0,1fr);gap:0 14px;padding:9px 0;border-top:2px solid;font-size:clamp(17px,1.4vw,21px)}
+.list li:first-child{font-weight:700}
+.list span{overflow-wrap:break-word;font-variant-numeric:tabular-nums}
+
+@media (min-width:560px) and (orientation:landscape){
+  .panel{padding-bottom:88px}
+  .side{justify-content:center;padding-bottom:64px}
+  .side .words{width:43%}
+  .side.flip{align-items:flex-end}
+  .side h2{font-size:clamp(44px,min(8vw,17vh),132px)}
+}
+@media (max-width:559px) and (max-height:720px),(max-height:720px) and (orientation:portrait){
+  .panel p{font-size:17px;line-height:1.3}
+  .list li{padding:6px 0;font-size:16px}
+  .list li:nth-child(n+3){display:none}
+}
+@media (max-height:520px){
+  .panel{padding-top:44px;padding-bottom:72px}
+  .panel p,.list li{font-size:16px}
+  .list li{padding:4px 0}
+  .list li:nth-child(n+3){display:none}
+}
+
+nav{position:fixed;z-index:3;inset:0 0 auto;display:flex;justify-content:center;padding:0 max(8px,env(safe-area-inset-left))}
+nav button{flex:0 1 32px;height:44px;padding:0;border:0;background:none;color:var(--fg);cursor:pointer;display:grid;place-items:center}
+nav button::before{content:"";width:9px;height:9px;background:currentColor;transition:transform .35s cubic-bezier(.2,1.75,.4,1)}
+nav button:hover::before{transform:rotate(45deg) scale(1.3)}
+nav button[aria-current]::before{transform:rotate(45deg) scale(1.9)}
+nav button:focus-visible{outline-offset:-4px}
+
+.bar{position:fixed;z-index:3;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;gap:8px;padding:0 12px;pointer-events:none}
+.btn{min-height:46px;padding:0 20px;border:2px solid var(--ink);border-radius:0;background:var(--cream);color:var(--ink);font-weight:700;font-size:17px;cursor:pointer;white-space:nowrap;pointer-events:auto;transition:transform .25s cubic-bezier(.2,1.75,.4,1)}
+.btn:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.btn:active{transform:scale(.96)}
+.btn.main,.btn[aria-pressed=true]{background:var(--ink);color:var(--cream)}
+.end-on .btn.main,.end-on .btn[aria-pressed=true]{background:#ffb000;color:var(--ink)}
+.bar .btn:focus-visible{outline-color:var(--fg)}
+@media (max-width:420px){.bar .btn{padding:0 14px}}
+@media (max-width:340px){.bar .btn{padding:0 10px;font-size:16px}}
+
+dialog{width:min(720px,100%);max-width:100%;height:100%;max-height:100%;margin:0 0 0 auto;padding:0;border:0;background:var(--cream);color:var(--ink);--fg:var(--ink)}
+dialog::backdrop{background:rgb(23 17 15/.55)}
+dialog[open]{display:flex;flex-direction:column}
+.head,.foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px clamp(16px,4vw,32px);flex:none}
+.head{justify-content:space-between;background:#ffb000}
+.head h2{font:400 30px/1 var(--display)}
+.foot{border-top:2px solid}
+.msg{flex:1 1 100%;font-size:16px}
+.msg:empty{display:none}
+form{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:8px clamp(16px,4vw,32px) 40px}
+fieldset{border:0;margin:26px 0 0;padding:0}
+legend{font:400 23px/1.1 var(--display);padding:0;margin-bottom:10px}
+label{display:block;font-size:16px;font-weight:700;margin-bottom:12px}
+label small{font-weight:500;font-size:15px}
+input,select,textarea{display:block;width:100%;min-height:46px;margin-top:4px;padding:9px 12px;border:2px solid var(--ink);border-radius:0;background:#fff;font-size:17px;font-weight:500}
+textarea{min-height:84px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 12px;padding:14px 0 4px;border-top:2px solid}
+.s2{grid-column:span 2}.s3{grid-column:span 3}.s4{grid-column:span 4}.s6{grid-column:span 6}
+.tools{grid-column:span 6;display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tools button{min-height:44px;padding:0 14px;border:0;background:#f5dfb4;font-weight:700;font-size:16px;cursor:pointer}
+.tools button:disabled{opacity:.45;cursor:default}
+@media (max-width:480px){.s2,.s4{grid-column:span 3}.wide{grid-column:span 6}}
+
+@media (prefers-reduced-motion:reduce){
+  .on .l,.on .rise{animation:none}
+  .panel,.btn,nav button::before{transition:none}
+  .btn:hover,.btn:active{transform:none}
+}
+</style>
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<nav id="dots" aria-label="Scenes"></nav>
+<main id="panels"></main>
+<div id="track" aria-hidden="true"></div>
+<div class="bar">
+  <button class="btn main" id="play" type="button">Play the show</button>
+  <button class="btn" id="sound" type="button" aria-pressed="false">Sound</button>
+  <button class="btn" id="edit" type="button">Edit</button>
+</div>
+
+<dialog id="editor" aria-labelledby="edTitle">
+  <div class="head"><h2 id="edTitle">Edit my story</h2><button class="btn" id="edClose" type="button">Close</button></div>
+  <form id="form" novalidate></form>
+  <div class="foot">
+    <p class="msg" id="msg" role="status"></p>
+    <textarea id="copyBox" class="msg" aria-label="Your data.js text" readonly hidden></textarea>
+    <button class="btn main" id="save" type="button">Save</button>
+    <button class="btn" id="copy" type="button">Copy my data</button>
+    <button class="btn" id="reset" type="button">Start over</button>
+  </div>
+</dialog>
+<noscript><p style="position:relative;padding:80px 20px">This story is told with moving tiles, so it needs JavaScript switched on.</p></noscript>
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
