@@ -63,85 +63,82 @@ let data = (() => {
 /* ------------------------------------------------------------------ *
  *  2. Colours
  * ------------------------------------------------------------------ */
-const C = {
-  ink: '#17110f', cream: '#fff1d6', vermilion: '#ff4b2b', marigold: '#ffb000',
-  teal: '#00756f', cobalt: '#1f3fd8', pink: '#ff79ae', mint: '#5fd3bd', sky: '#8fb4ff'
-};
+const C = { ink: '#14110f', cream: '#f3ead7', vermilion: '#e8472a', marigold: '#e3a014', teal: '#0d4a48', cobalt: '#1c2f9c', pink: '#dd8f9f' };
 const NAMES = Object.keys(C);
 const HEX = NAMES.map(n => C[n]);
 const RGB = HEX.map(h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)));
 const id = n => NAMES.indexOf(n);
 const CYCLE = ['vermilion', 'marigold', 'teal', 'cobalt', 'pink'];
 const FG = { vermilion: 'ink', marigold: 'ink', teal: 'cream', cobalt: 'cream', pink: 'ink', cream: 'ink', ink: 'cream' };
-const CONFETTI = {
-  vermilion: ['cream', 'marigold', 'ink'], marigold: ['vermilion', 'ink', 'cream'], teal: ['marigold', 'mint', 'cream'],
-  cobalt: ['pink', 'marigold', 'cream'], pink: ['vermilion', 'cream', 'cobalt'],
-  cream: ['vermilion', 'marigold', 'teal', 'cobalt', 'pink'], ink: ['vermilion', 'marigold', 'pink', 'mint', 'cream']
-};
-const NUMBER_INK = { vermilion: ['cream', 'ink'], marigold: ['ink', 'vermilion'], teal: ['cream', 'marigold'], cobalt: ['cream', 'pink'], pink: ['ink', 'cobalt'] };
+// Each scene is printed in two inks: the main one and a single accent.
+const ACCENT = { vermilion: 'cream', marigold: 'vermilion', teal: 'marigold', cobalt: 'pink', pink: 'cream', cream: 'vermilion', ink: 'vermilion' };
 
 /* ------------------------------------------------------------------ *
  *  3. Pictures, drawn in a 100 x 100 box and then cut into tiles
  * ------------------------------------------------------------------ */
-const poly = (g, col, ...p) => { g.fillStyle = C[col]; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); g.fill(); };
-const box = (g, col, x, y, w, h, r = 0) => { g.fillStyle = C[col]; g.beginPath(); g.roundRect(x, y, w, h, r); g.fill(); };
-const disc = (g, col, x, y, r) => { g.fillStyle = C[col]; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
-const path = (g, col, d) => { g.fillStyle = C[col]; g.fill(new Path2D(d)); };
-const line = (g, col, w, d) => { g.strokeStyle = C[col]; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(d)); };
+// Strength (0 to 1) becomes tile size, so gradients turn into halftone shading.
+let inks = { main: C.ink, accent: C.cream };
+function tone(g, ink, a, b, x0, y0, x1, y1) {
+  const c = nearestRgb(inks[ink]), f = g.createLinearGradient(x0, y0, x1, y1);
+  f.addColorStop(0, `rgba(${c},${a})`); f.addColorStop(1, `rgba(${c},${b})`); return f;
+}
+const nearestRgb = hex => RGB[HEX.indexOf(hex)].join();
+// Later shapes replace what is under them instead of mixing with it.
+function shape(g, ink, d, a = 1, b = a, x0 = 0, y0 = 0, x1 = 0, y1 = 100) {
+  const q = new Path2D(d); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.fill(q);
+  g.globalCompositeOperation = 'source-over'; g.fillStyle = tone(g, ink, a, b, x0, y0, x1, y1); g.fill(q);
+}
+function line(g, ink, w, d, a = 1) {
+  const q = new Path2D(d); g.lineWidth = w; g.lineCap = 'butt'; g.lineJoin = 'miter'; g.globalCompositeOperation = 'destination-out'; g.strokeStyle = '#000'; g.stroke(q);
+  g.globalCompositeOperation = 'source-over'; if (ink) { g.strokeStyle = tone(g, ink, a, a, 0, 0, 0, 100); g.stroke(q); }
+}
+const round = (x, y, r) => `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
 
 const DRAW = {
   kite(g) {
-    line(g, 'ink', 2.2, 'M45 66 C36 76 50 82 40 89 S20 86 12 97');
-    for (const [x, y, a, c] of [[43, 76, .5, 'marigold'], [37, 90, -.3, 'cream'], [20, 90, .4, 'pink']]) {
-      g.save(); g.translate(x, y); g.rotate(a); poly(g, c, -7, -4, 0, 0, -7, 4); poly(g, c, 7, -4, 0, 0, 7, 4); g.restore();
-    }
-    g.save(); g.translate(59, 27); g.rotate(.36);
-    poly(g, 'cream', 0, -27, 0, 0, -27, 0); poly(g, 'marigold', 0, -27, 27, 0, 0, 0);
-    poly(g, 'cobalt', -27, 0, 0, 0, 0, 42); poly(g, 'pink', 0, 0, 27, 0, 0, 42);
-    line(g, 'ink', 2, 'M0 -27V42M-27 0H27'); g.restore();
-    for (const [x, y, s] of [[14, 30, 1], [84, 80, 1.15]]) { disc(g, 'cream', x - 7 * s, y, 5 * s); disc(g, 'cream', x, y - 3 * s, 7 * s); disc(g, 'cream', x + 8 * s, y, 5 * s); box(g, 'cream', x - 8 * s, y - 1 * s, 17 * s, 6 * s, 3 * s); }
+    line(g, 'main', 1.5, 'M49 73 C44 88 34 78 27 84 S20 97 3 95');
+    shape(g, 'main', 'M70 2 L36 25 L62.5 27Z', 1, .7, 70, 2, 40, 28);
+    shape(g, 'main', 'M70 2 L97 30 L62.5 27Z', .55, .22, 66, 6, 95, 30);
+    shape(g, 'main', 'M36 25 L62.5 27 L49 74Z', .85, .35, 60, 28, 40, 60);
+    shape(g, 'accent', 'M97 30 L62.5 27 L49 74Z', 1, .6, 64, 30, 72, 60);
+    line(g, null, 1.3, 'M70 0 L48.5 76'); line(g, null, 1.3, 'M34 24.8 L99 30.2');
   },
   book(g) {
-    path(g, 'ink', 'M3 30 L50 38 L97 30 V84 L50 92 L3 84Z');
-    path(g, 'cream', 'M8 23 C24 17 40 21 48.6 30 V85 C40 77 24 74 8 78Z');
-    path(g, 'cream', 'M92 23 C76 17 60 21 51.4 30 V85 C60 77 76 74 92 78Z');
-    for (let i = 0; i < 4; i++) line(g, 'cobalt', 2.6, `M15 ${32 + i * 10} C25 ${29 + i * 10} 35 ${31 + i * 10} 42 ${36 + i * 10}`);
-    disc(g, 'vermilion', 72, 42, 10);
-    for (let i = 0; i < 2; i++) line(g, 'cobalt', 2.6, `M58 ${66 + i * 9} C65 ${61 + i * 9} 75 ${59 + i * 9} 85 ${62 + i * 9}`);
-    poly(g, 'vermilion', 78, 74, 86, 76, 86, 96, 82, 91, 78, 95);
-    // ideas flying off the page
-    for (const [x, y, s, c, a] of [[34, 9, 7, 'teal', .3], [52, 13, 5, 'vermilion', .8], [67, 6, 8, 'cobalt', .2]]) { g.save(); g.translate(x, y); g.rotate(a); box(g, c, -s / 2, -s / 2, s, s); g.restore(); }
+    shape(g, 'main', 'M2 34 L50 42 L98 34 V85 L50 94 L2 85Z', 1);
+    line(g, null, 1.4, 'M2 80 C22 74 40 78 50 89 C60 78 78 74 98 80');
+    shape(g, 'main', 'M50 36 C38 24 20 22 5 28 V77 C20 71 38 73 50 85Z', .3, .95, 5, 0, 50, 0);
+    shape(g, 'main', 'M50 36 C62 24 80 22 95 28 V77 C80 71 62 73 50 85Z', .8, .22, 50, 0, 90, 0);
+    for (let i = 0; i < 5; i++) line(g, null, 1.7, `M12 ${36 + i * 7} C22 ${33 + i * 7} 34 ${35 + i * 7} 43 ${42 + i * 7}`);
+    shape(g, 'accent', 'M50 36 C54 18 66 6 84 5 C80 20 80 38 83 54 C68 54 56 64 50 85Z', 1, .55, 52, 60, 84, 10);
+    line(g, null, 1.2, 'M50 34 V88');
   },
   cap(g) {
-    path(g, 'cream', 'M25 46 V70 C34 82 66 82 75 70 V46Z');
-    path(g, 'vermilion', 'M25 62 V70 C34 82 66 82 75 70 V62 C66 74 34 74 25 62Z');
-    poly(g, 'ink', 50, 16, 99, 38, 50, 60, 1, 38);
-    line(g, 'mint', 1.8, 'M12 38 L50 21 L88 38');
-    line(g, 'marigold', 3, 'M50 38 L87 44 V68');
-    disc(g, 'marigold', 50, 38, 3.6); disc(g, 'marigold', 87, 69, 4.2);
-    poly(g, 'marigold', 84, 70, 90, 70, 94, 90, 80, 90);
+    shape(g, 'main', 'M24 48 V72 C34 84 66 84 76 72 V48Z', .28, 1, 26, 0, 76, 0);
+    line(g, null, 5, 'M0 44 L50 64.5 L100 44');
+    shape(g, 'main', 'M1 42 L50 62 L99 42 V45 L50 65.5 L1 45Z', 1);
+    shape(g, 'main', 'M50 19 L99 39.5 L50 60 L1 39.5Z', 1, .5, 20, 50, 74, 26);
+    line(g, 'accent', 2, 'M50 39.5 L86 46.5 V70');
+    shape(g, 'accent', round(50, 39.5, 2.6)); shape(g, 'accent', 'M84 69 H88 L90.5 90 H81.5Z', 1, .7, 0, 69, 0, 90);
   },
   laptop(g) {
-    box(g, 'ink', 13, 12, 74, 56, 4); box(g, 'cream', 17, 16, 66, 47, 1);
-    const bars = [[22, 21, 14, 'vermilion'], [39, 21, 24, 'teal'], [27, 29, 20, 'pink'], [50, 29, 14, 'ink'], [27, 37, 10, 'marigold'], [40, 37, 30, 'cobalt'], [32, 45, 26, 'vermilion'], [22, 53, 16, 'teal']];
-    for (const [x, y, w, c] of bars) box(g, c, x, y, w, 4);
-    box(g, 'ink', 41, 53, 4, 6);
-    poly(g, 'marigold', 13, 69, 87, 69, 99, 85, 1, 85); box(g, 'pink', 1, 85, 98, 4.5, 2);
-    for (let r = 0; r < 3; r++) for (let k = 0; k < 9; k++) box(g, 'ink', 19 - r * 2.2 + k * (6.6 + r * .5), 71 + r * 3.4, 5 + r * .4, 2.2);
-    box(g, 'cream', 40, 81.3, 20, 3);
+    shape(g, 'main', 'M14 13 H86 V69 H14Z', 1);
+    shape(g, 'main', 'M17 16 H83 V65 H17Z', .5, .16, 17, 16, 76, 65);
+    const row = [[23, 24, 18], [28, 31, 30], [28, 38, 22], [33, 45, 34], [28, 52, 14], [23, 58, 9]];
+    row.forEach(([x, y, w], i) => { line(g, null, 5, `M${x - 1.4} ${y} h${w + 2.8}`); line(g, i === 3 ? 'accent' : 'main', 2.6, `M${x} ${y} h${w}`); });
+    shape(g, 'main', 'M3 71 H97 L94 77 H6Z', 1, .55, 3, 0, 97, 0); line(g, null, 1.5, 'M42 71.6 H58');
   },
   rocket(g) {
-    g.save(); g.translate(54, 45); g.rotate(.62);
-    path(g, 'vermilion', 'M-9 27 C-16 38 -7 46 0 60 C7 46 16 38 9 27Z'); path(g, 'marigold', 'M-5 27 C-9 36 -3 40 0 48 C3 40 9 36 5 27Z');
-    path(g, 'cobalt', 'M-13 4 C-26 12 -27 24 -25 34 L-10 25Z'); path(g, 'cobalt', 'M13 4 C26 12 27 24 25 34 L10 25Z');
-    path(g, 'cream', 'M0 -46 C17 -30 19 2 11 27 H-11 C-19 2 -17 -30 0 -46Z');
-    g.save(); g.clip(new Path2D('M0 -46 C17 -30 19 2 11 27 H-11 C-19 2 -17 -30 0 -46Z')); box(g, 'vermilion', -30, -50, 60, 24); box(g, 'ink', -30, 21, 60, 7); g.restore();
-    disc(g, 'ink', 0, -9, 8.6); disc(g, 'mint', 0, -9, 5.6); g.restore();
-    for (const [x, y, s] of [[17, 18, 8], [35, 6, 4], [90, 64, 6], [76, 88, 8], [10, 48, 4]]) poly(g, 'cream', x, y - s, x + s * .28, y - s * .28, x + s, y, x + s * .28, y + s * .28, x, y + s, x - s * .28, y + s * .28, x - s, y, x - s * .28, y - s * .28);
+    for (const [x, y, q, a] of [[14, 95, 10, .3], [86, 95, 10, .3], [28, 91, 11, .5], [72, 91, 11, .5], [40, 90, 10, .8], [60, 90, 10, .7], [50, 94, 10, 1]]) shape(g, 'main', round(x, y, q), a, a * .35, 0, y - q, 0, y + q);
+    shape(g, 'accent', 'M44 62 H56 C57 74 61 80 63 92 C54 86 46 86 37 92 C39 80 43 74 44 62Z', 1, .45, 0, 62, 0, 92);
+    shape(g, 'main', 'M34 34 C34 28 36 25 38 22 C40 25 42 28 42 34 V60 H34Z', .3, .9, 34, 0, 42, 0);
+    shape(g, 'main', 'M58 34 C58 28 60 25 62 22 C64 25 66 28 66 34 V60 H58Z', .45, 1, 58, 0, 66, 0);
+    line(g, null, 1.4, 'M43 20V62M57 20V62');
+    shape(g, 'main', 'M43.6 24 C43.6 12 47 5 50 0 C53 5 56.4 12 56.4 24 V61 H43.6Z', .32, 1, 44, 0, 56, 0);
+    line(g, null, 1.3, 'M43 17H57M43 44H57M33 54H43M57 54H67');
   },
   clock(g) {
-    disc(g, 'ink', 50, 50, 50); disc(g, 'cream', 50, 50, 44);
-    for (let i = 0; i < 12; i++) { g.save(); g.translate(50, 50); g.rotate(i * Math.PI / 6); box(g, i % 3 ? 'vermilion' : 'ink', i % 3 ? -1.4 : -2.4, -41, i % 3 ? 2.8 : 4.8, i % 3 ? 5 : 9); g.restore(); }
+    shape(g, 'main', round(50, 50, 50), 1); shape(g, 'main', round(50, 50, 47), .1);
+    for (let i = 0; i < 12; i++) { g.save(); g.translate(50, 50); g.rotate(i * Math.PI / 6); const w = i % 3 ? 1 : 1.8; shape(g, 'main', `M${-w} -43h${2 * w}v${i % 3 ? 5 : 11}h${-2 * w}Z`); g.restore(); }
   }
 };
 
@@ -176,8 +173,6 @@ function popHeading(text) {
     for (const ch of splits(word) ? graphemes(word) : [word]) {
       const s = el('span', { class: 'l' }, ch);
       s.style.setProperty('--i', Math.min(i, 30));
-      s.style.setProperty('--r', [-3, 2, -1, 3, -2][i % 5] + 'deg');
-      s.style.setProperty('--y', [0, .03, -.02, .02, -.03][i % 5] + 'em');
       w.append(s); i++;
     }
     art.append(w);
@@ -229,7 +224,7 @@ function fitHeadings() {
     const widest = Math.max(0, ...words.map(w => w.offsetWidth));
     if (widest > room) size *= room / widest * .97;
     h.style.fontSize = size + 'px';
-    const maxH = H_safe * (s.side && !tall() ? .5 : .28);
+    const maxH = H_safe * (s.side && !tall() ? .55 : .27);
     const top = () => s.words.getBoundingClientRect().top, floor = s.side && !tall() ? 34 : H_safe * .36;
     for (let n = 0; n < 16 && size > 24 && (h.offsetHeight > maxH || top() < floor); n++) { size *= .93; h.style.fontSize = size + 'px'; }
   }
@@ -268,7 +263,7 @@ function updateClock(force) {
   lastMinute = minute; findZone();
   const t = now(), ol = $('classes'); if (!ol) return;
   const next = nextClasses(t);
-  ol.replaceChildren(...(next.length ? next.map(c => el('li', {}, el('span', {}, `${c.days === 0 ? 'Today' : c.days === 1 ? 'Tomorrow' : c.days === 7 ? 'Next ' + DAYS[c.at.getDay()] : DAY_NAMES[c.at.getDay()]} ${clockText(c.at)}`), el('span', {}, c.subject || 'Class'))) : [el('li', {}, el('span', {}, 'Nothing booked'), el('span', {}, 'Free as a kite'))]));
+  ol.replaceChildren(...(next.length ? next.map(c => el('li', {}, el('span', {}, `${c.days === 0 ? 'Today' : c.days === 1 ? 'Tomorrow' : c.days === 7 ? 'Next ' + DAYS[c.at.getDay()] : DAY_NAMES[c.at.getDay()]} ${clockText(c.at)}`), el('span', {}, c.subject || 'Class'))) : [el('li', {}, el('span', {}, 'Nothing booked'), el('span', {}, 'See you next week'))]));
   let wait = '';
   if (next.length) {
     const m = Math.max(1, Math.ceil((next[0].at - t) / 6e4)), h = Math.floor(m / 60);
@@ -294,41 +289,31 @@ function pictureBox(s) {
     const w = W - r.width - gut * 3, x = s.flip ? gut : r.right + gut;
     return { x, y: top, w, h: H_safe - top - Math.min(84, H_safe * .17) };
   }
-  const room = Math.max(90, r.top - top - Math.min(28, H_safe * .035)), h = s.pic ? room : Math.min(room, W);
-  return { x: gut, y: top + (room - h) * .7, w: W - gut * 2, h };
+  const room = Math.max(90, r.top - top - Math.min(28, H_safe * .05)), edge = parseFloat(getComputedStyle(s.panel).paddingLeft);
+  return { x: edge, y: top, w: W - edge * 2, h: room };
 }
 
 // Try every way to break the words into lines and keep the one with the biggest letters.
+const FACE = '"Sofia Sans Extra Condensed","Arial Narrow",Impact,system-ui,sans-serif';
 function layoutText(text, w, h) {
-  const words = text.split(/\s+/).filter(Boolean).slice(0, 8), F = 200, tracking = 1.02;
-  wg.font = `400 ${F}px "Bowlby One","Arial Black",Impact,system-ui,sans-serif`;
-  const width = t => wg.measureText(t).width * tracking;
+  const words = text.toLocaleUpperCase().split(/\s+/).filter(Boolean).slice(0, 8), F = 200;
+  wg.font = `900 ${F}px ${FACE}`; wg.textBaseline = 'alphabetic'; wg.textAlign = 'left';
   let best = null;
   for (let mask = 0; mask < 1 << (words.length - 1); mask++) {
     const lines = [words[0]];
     for (let i = 1; i < words.length; i++) mask >> (i - 1) & 1 ? lines.push(words[i]) : lines[lines.length - 1] += ' ' + words[i];
-    const size = Math.min(w / Math.max(...lines.map(width)), h / (lines.length * .98 * F)) * F;
-    if (!best || size > best.size) best = { size, lines };
+    const m = lines.map(t => wg.measureText(t)), up = Math.max(...m.map(x => x.actualBoundingBoxAscent)), down = Math.max(0, ...m.map(x => x.actualBoundingBoxDescent));
+    const lead = up + down + F * .07, size = Math.min(w / Math.max(...m.map(x => x.width)), h / (lead * (lines.length - 1) + up + down)) * F;
+    if (!best || size > best.size) best = { size, lines, lead: lead / F, down: down / F };
   }
-  best.size = Math.min(best.size, h * .95);
   return best;
 }
 
-function drawText(text, w, h, cols) {
-  const { size, lines } = layoutText(text, w, h), lh = size * .98;
-  wg.font = `400 ${size}px "Bowlby One","Arial Black",Impact,system-ui,sans-serif`;
-  wg.textBaseline = 'alphabetic'; wg.textAlign = 'left';
-  let n = 0;
-  lines.forEach((ln, i) => {
-    const base = h / 2 + (i - (lines.length - 1) / 2) * lh + size * .36, tw = wg.measureText(ln).width;
-    let x = (w - tw * 1.02) / 2;
-    if (!splits(ln)) { wg.fillStyle = C[cols[i % cols.length]]; wg.fillText(ln, x, base); return; }
-    for (const ch of graphemes(ln)) {
-      const cw = wg.measureText(ch).width;
-      if (ch.trim()) { wg.fillStyle = C[cols[n % cols.length]]; wg.fillText(ch, x, base + [0, .018, -.02, .012, -.012][n % 5] * size); n++; }
-      x += cw * 1.02;
-    }
-  });
+// Set flush left and standing on the bottom of its box. With several lines, the last one takes the accent.
+function drawText(text, w, h, two) {
+  const { size, lines, lead, down } = layoutText(text, w, h);
+  wg.font = `900 ${size}px ${FACE}`;
+  lines.forEach((ln, i) => { wg.fillStyle = two && lines.length > 1 && i === lines.length - 1 ? inks.accent : inks.main; wg.fillText(ln, 0, h - down * size - (lines.length - 1 - i) * lead * size); });
 }
 
 function nearest(r, g, b) {
@@ -342,18 +327,18 @@ function buildShape(s) {
   let bw = b.w, bh = b.h, bx = b.x, by = b.y;
   if (s.pic) { const k = Math.min(bw, bh); bx += (bw - k) / 2; by += (bh - k) / 2; bw = bh = k; }
   const q = Math.min(1.5, 900 / Math.max(bw, bh)), pw = Math.max(2, Math.round(bw * q)), ph = Math.max(2, Math.round(bh * q));
-  work.width = pw; work.height = ph;
+  work.width = pw; work.height = ph; inks = { main: C[FG[s.bg]], accent: C[ACCENT[s.bg]] };
   if (s.pic) { wg.setTransform(pw / 100, 0, 0, ph / 100, 0, 0); DRAW[s.pic](wg); }
   else {
     wg.setTransform(q, 0, 0, q, 0, 0);
-    drawText(s.text, bw, bh, s.kind === 'name' ? ['vermilion', 'cobalt', 'teal', 'pink', 'ink'] : s.kind === 'end' ? ['cream', 'marigold', 'pink', 'vermilion', 'mint'] : NUMBER_INK[s.bg]);
+    drawText(s.text, bw, bh, s.kind !== 'number');
   }
-  wg.setTransform(1, 0, 0, 1, 0, 0);
-  const px = wg.getImageData(0, 0, pw, ph).data, bgId = id(s.bg), swap = id(FG[s.bg]);
-  const memo = new Map();
+  wg.setTransform(1, 0, 0, 1, 0, 0); wg.globalCompositeOperation = 'source-over';
+  const px = wg.getImageData(0, 0, pw, ph).data;
+  const memo = new Map(); let strength = 0;
   const at = (x, y) => {                                    // colour number under a point, or -1
     x |= 0; y |= 0; if (x < 0 || y < 0 || x >= pw || y >= ph) return -1;
-    const o = (y * pw + x) * 4; if (px[o + 3] < 128) return -1;
+    const o = (y * pw + x) * 4; if (px[o + 3] < 14) return -1; strength += px[o + 3];
     const k = px[o] << 16 | px[o + 1] << 8 | px[o + 2];
     let c = memo.get(k); if (c === undefined) memo.set(k, c = nearest(px[o], px[o + 1], px[o + 2])); return c;
   };
@@ -361,41 +346,28 @@ function buildShape(s) {
   const cut = p => {
     const st = p * q, cols = Math.floor(pw / st), rows = Math.floor(ph / st), ox = (pw - cols * st) / 2, oy = (ph - rows * st) / 2, out = [];
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      count.fill(0); let hit = 0, top = 0;
+      count.fill(0); strength = 0; let hit = 0, top = 0;
       for (let k = 0; k < 9; k++) { const v = at(ox + (c + .18 + (k % 3) * .32) * st, oy + (r + .18 + (k / 3 | 0) * .32) * st); if (v >= 0) { hit++; if (++count[v] > count[top]) top = v; } }
-      if (hit >= 5) out.push(bx + (ox + (c + .5) * st) / q, by + (oy + (r + .5) * st) / q, top === bgId ? swap : top);
+      if (hit >= 5) out.push(bx + (ox + (c + .5) * st) / q, by + (oy + (r + .5) * st) / q, top, strength / hit / 255);
     }
     return out;
   };
-  // Pick the tile size that uses up almost every tile; the rest become confetti.
-  const want = Math.floor(N * .965) - (s.kind === 'clock' ? HANDS : 0);
+  // Pick the tile size that uses up almost every tile; the few left over shrink out of sight.
+  const want = N - (s.kind === 'clock' ? HANDS : 0);
   let lo = 1.5, hi = 60, pts = [];
-  for (let i = 0; i < 13; i++) { const mid = (lo + hi) / 2, t = cut(mid); if (t.length / 3 > want) lo = mid; else { hi = mid; pts = t; } }
+  for (let i = 0; i < 13; i++) { const mid = (lo + hi) / 2, t = cut(mid); if (t.length / 4 > want) lo = mid; else { hi = mid; pts = t; } }
   s.box = { x: bx, y: by, w: bw, h: bh, cx: bx + bw / 2, cy: by + bh / 2 };
 
-  const pitch = hi, main = pts.length / 3, S = { x: new Float32Array(N), y: new Float32Array(N), c: new Uint8Array(N), z: new Float32Array(N), loose: new Uint8Array(N), key: s };
+  const pitch = hi, main = pts.length / 4, S = { x: new Float32Array(N), y: new Float32Array(N), c: new Uint8Array(N), z: new Float32Array(N), key: s };
   const hands = s.kind === 'clock' ? HANDS : 0, free = N - hands;
   const order = Uint32Array.from({ length: free }, (_, i) => i);
   for (let i = free - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [order[i], order[j]] = [order[j], order[i]]; }
-  const spice = s.kind === 'name' || s.kind === 'end' ? CONFETTI[s.bg].map(id) : null;
-  for (let k = 0; k < main && k < free; k++) {
-    const i = order[k];
-    S.x[i] = pts[k * 3]; S.y[i] = pts[k * 3 + 1]; S.z[i] = pitch * .88;
-    S.c[i] = spice && Math.random() < .07 ? spice[Math.random() * spice.length | 0] : pts[k * 3 + 2];
-  }
-  const t = s.words.getBoundingClientRect(), cc = CONFETTI[s.bg].map(id);
-  for (let k = main; k < free; k++) {
-    const i = order[k]; let x = 0, y = 0;
-    for (let tries = 0; tries < 40; tries++) {
-      x = Math.random() * W; y = 40 + Math.random() * (H - 40);
-      const inWords = x > t.left - 24 && x < t.right + 24 && y > t.top - 20 && y < t.bottom + 20, inPic = x > bx - 8 && x < bx + bw + 8 && y > by - 8 && y < by + bh + 8;
-      if (!inWords && !inPic && y < H_safe - 84) break;
-      if (tries === 39) { x = Math.random() < .5 ? -30 : W + 30; }
-    }
-    S.x[i] = x; S.y[i] = y; S.z[i] = Math.min(13, pitch) * (.45 + Math.random() * .8); S.c[i] = cc[Math.random() * cc.length | 0]; S.loose[i] = 1;
+  for (let k = 0; k < free; k++) {
+    const i = order[k], o = (k < main ? k : Math.random() * main | 0) * 4;
+    S.x[i] = pts[o]; S.y[i] = pts[o + 1]; S.c[i] = pts[o + 2]; S.z[i] = k < main ? pitch * (.2 + .7 * pts[o + 3]) : 0;
   }
   if (hands) {
-    const R = bw / 2, specs = [[.5, 3, 'ink'], [.74, 2, 'ink'], [.8, 1, 'vermilion']], lens = specs.map(a => a[0] * a[1]), sum = lens.reduce((a, c) => a + c);
+    const R = bw / 2, specs = [[.5, 3, FG[s.bg]], [.76, 2, FG[s.bg]], [.84, 1, ACCENT[s.bg]]], lens = specs.map(a => a[0] * a[1]), sum = lens.reduce((a, c) => a + c);
     S.hand = new Uint8Array(N); S.r = new Float32Array(N); S.o = new Float32Array(N);
     let i = free;
     specs.forEach(([len, wide, col], h) => {
@@ -457,7 +429,7 @@ function show(i, first) {
 }
 
 function snap() {
-  for (let i = 0; i < N; i++) { X[i] = T.x[i]; Y[i] = T.y[i]; VX[i] = VY[i] = VA[i] = FREE[i] = 0; GRIP[i] = 1; Z[i] = T.z[i]; A[i] = T.loose[i] ? PH[i] : 0; }
+  for (let i = 0; i < N; i++) { X[i] = T.x[i]; Y[i] = T.y[i]; VX[i] = VY[i] = VA[i] = FREE[i] = 0; GRIP[i] = 1; Z[i] = T.z[i]; A[i] = T.hand && T.hand[i] ? T.ang[T.hand[i]] : 0; }
   COL.set(T.c); NEW = null;
 }
 
@@ -499,14 +471,13 @@ function step(dt, time) {
     } else {
       if (NEW) COL[i] = NEW[i];
       if (GRIP[i] < 1) GRIP[i] = Math.min(1, GRIP[i] + dt * 2.6);
-      const ox = T.x[i] - cx, oy = T.y[i] - cy, lo = T.loose[i];
+      const ox = T.x[i] - cx, oy = T.y[i] - cy;
       let tx = cx + (ox * ca - oy * sa) * zoom, ty = cy + (ox * sa + oy * ca) * zoom;
-      if (lo) { tx += Math.sin(t * .5 + PH[i]) * 10; ty += Math.cos(t * .4 + PH[i] * 2) * 14; }
-      else { ty += Math.sin(t * 1.7 + tx * .011) * 3.4; tx += Math.cos(t * 1.2 + ty * .013) * 1.8; }
+      ty += Math.sin(t * 1.3 + tx * .009) * 2.4; tx += Math.cos(t * .9 + ty * .01) * 1.2;
       const k = K[i] * (.12 + .88 * GRIP[i]) * (T.hand && T.hand[i] ? 2.2 : 1), c = 1.28 * Math.sqrt(k);
       VX[i] += ((tx - X[i]) * k - VX[i] * c) * dt; VY[i] += ((ty - Y[i]) * k - VY[i] * c) * dt;
       // A square looks the same every quarter turn, so it settles on the nearest one.
-      let rest = lo ? PH[i] + t * (.2 + PH[i] * .06) : T.hand && T.hand[i] ? T.ang[T.hand[i]] : -Math.sin(t * 1.7 + tx * .011) * .05 + e * .16;
+      let rest = T.hand && T.hand[i] ? T.ang[T.hand[i]] : e * .16;
       rest += Math.round((A[i] - rest) / QUARTER) * QUARTER;
       const ka = 60 * GRIP[i] * GRIP[i]; VA[i] += ((rest - A[i]) * ka - VA[i] * (1 + 9 * GRIP[i])) * dt;
       Z[i] += (T.z[i] - Z[i]) * grow;
@@ -791,11 +762,11 @@ async function start() {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   buildScenes();
   // Wait briefly for the poster font so the tiles spell the name in it.
-  try { await Promise.race([Promise.all([document.fonts.load('400 40px "Bowlby One"'), document.fonts.load('500 18px Outfit')]), new Promise(r => setTimeout(r, 1800))]); } catch { /* system font is fine */ }
+  try { await Promise.race([Promise.all([document.fonts.load('900 40px "Sofia Sans Extra Condensed"'), document.fonts.load('500 18px "Sofia Sans"')]), new Promise(r => setTimeout(r, 1800))]); } catch { /* system font is fine */ }
   layout(true); sizeKey = measure(); show(0, true);
   requestAnimationFrame(t => { lastT = t; frame(t); });
   // If the font arrives late, cut the pictures again.
-  if (!document.fonts.check('400 40px "Bowlby One"')) document.fonts.addEventListener('loadingdone', () => layout(), { once: true });
+  if (!document.fonts.check('900 40px "Sofia Sans Extra Condensed"')) document.fonts.addEventListener('loadingdone', () => layout(), { once: true });
 }
 start();
 })();

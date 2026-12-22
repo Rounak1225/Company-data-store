@@ -5,22 +5,22 @@ window.STORY = {
   sample: true,
 
   name: "Your Name",
-  tagline: "I make things, then I make them fly.",
+  tagline: "Engineer and designer, working on small, useful things.",
 
   // picture: "kite", "book", "cap", "laptop" or "rocket"
   chapters: [
-    { year: "2006", title: "First flight", text: "A paper kite, a windy roof and a very long string. I have been looking up ever since.", picture: "kite" },
-    { year: "2012", title: "Lost in books", text: "I read everything on the shelf, then asked the library for a bigger shelf.", picture: "book" },
-    { year: "2019", title: "Hats off", text: "Four years, one square hat. I threw it as high as I could.", picture: "cap" },
-    { year: "2022", title: "Hello, world", text: "My first program printed two words. My second one had users.", picture: "laptop" },
-    { year: "2026", title: "Lift off", text: "Now I build my own ideas and send them out into the world.", picture: "rocket" }
+    { year: "2006", title: "Looking up", text: "It started on a rooftop with a kite and a question: what keeps it there?", picture: "kite" },
+    { year: "2012", title: "The reading years", text: "Physics, history, fiction. I learned to follow an idea until it made sense.", picture: "book" },
+    { year: "2019", title: "Graduation", text: "Four years of engineering, and the habit of finishing what I start.", picture: "cap" },
+    { year: "2022", title: "First release", text: "I shipped software that strangers relied on, and learned to listen to them.", picture: "laptop" },
+    { year: "2026", title: "On my own", text: "I left to build my own product. It launches this year.", picture: "rocket" }
   ],
 
   // Short values look best: "42", "1.5K", "98%"
   numbers: [
-    { value: "20", label: "years of being curious" },
-    { value: "48", label: "projects finished" },
-    { value: "1.2K", label: "cups of tea" }
+    { value: "6", label: "years writing software" },
+    { value: "48", label: "projects shipped" },
+    { value: "12K", label: "people using them" }
   ],
 
   // day: Mon, Tue, Wed, Thu, Fri, Sat or Sun. time: 24-hour, "09:30"
